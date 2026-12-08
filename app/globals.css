@@ -51,3 +51,95 @@
     @apply font-sans tabular-nums;
   }
 }
+
+/* ==========================================================================
+   ETAPA 9: animações discretas. Só visuais, sem som.
+   Todas respeitam prefers-reduced-motion (regra no início deste arquivo).
+   ========================================================================== */
+
+/* Transição de página: o template remonta a cada navegação */
+@keyframes entrar-pagina {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.animar-pagina {
+  animation: entrar-pagina 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Elementos que aparecem ao entrar na área visível (ativado pelo JS) */
+html.anim-pronta [data-revelar]:not(.visivel) {
+  opacity: 0;
+  transform: translateY(10px);
+}
+html.anim-pronta [data-revelar] {
+  transition: opacity 420ms ease-out, transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html.anim-pronta [data-revelar].visivel {
+  opacity: 1;
+  transform: none;
+}
+
+/* Botões: transição suave de cor e pequena resposta ao pressionar */
+button, a {
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease,
+    box-shadow 180ms ease, transform 150ms ease, opacity 180ms ease;
+}
+button:not(:disabled):active,
+a:active {
+  transform: scale(0.97);
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Pequeno destaque ao passar o mouse, só em dispositivos com ponteiro (não em toque) */
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+  button:not(:disabled):hover:active {
+    transform: translateY(0) scale(0.97);
+  }
+}
+
+/* Dialogos (nova meta, confirmação de exclusão, personalização etc.) */
+@keyframes entrar-dialogo {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sair-dialogo {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(6px) scale(0.985); }
+}
+@keyframes fundo-dialogo {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+dialog[open] {
+  animation: entrar-dialogo 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+dialog[open]::backdrop {
+  animation: fundo-dialogo 200ms ease-out both;
+}
+
+/* Mensagens de status: aparecem com suavidade (estado visual de ação concluída) */
+@keyframes aparecer-aviso {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+[role="status"]:not(:empty) {
+  animation: aparecer-aviso 260ms ease-out both;
+}
+
+/* Barras de progresso: a largura já anima por transition nas próprias barras; aqui só suavizamos a entrada */
+[role="progressbar"] > div {
+  transition: width 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Toque no celular: resposta imediata, sem efeitos de hover */
+@media (hover: none) {
+  button:not(:disabled):active {
+    transform: scale(0.96);
+    transition-duration: 80ms;
+  }
+}

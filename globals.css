@@ -1,0 +1,143 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Paleta padrão. O usuário poderá sobrescrever estas variáveis
+   a partir das preferências salvas (etapa 8). */
+:root {
+  --papel: 243 242 236;
+  --tinta: 23 32 28;
+  --musgo: 47 93 74;
+  --suave: 221 229 220;
+  --alerta: 166 72 32;
+  --linha: 214 212 202;
+  --font-sans: var(--font-plex), system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  color-scheme: light;
+}
+
+.dark {
+  --papel: 20 25 22;
+  --tinta: 232 236 230;
+  --musgo: 124 178 152;
+  --suave: 38 52 45;
+  --alerta: 226 140 100;
+  --linha: 52 62 56;
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    @apply bg-papel text-tinta font-sans antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-musgo ring-offset-2 ring-offset-papel;
+  }
+
+  /* Respeita a preferência de movimento reduzido do sistema */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .numero {
+    @apply font-sans tabular-nums;
+  }
+}
+
+/* ==========================================================================
+   ETAPA 9: animações discretas. Só visuais, sem som.
+   Todas respeitam prefers-reduced-motion (regra no início deste arquivo).
+   ========================================================================== */
+
+/* Transição de página: o template remonta a cada navegação */
+@keyframes entrar-pagina {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.animar-pagina {
+  animation: entrar-pagina 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Entrada ao aparecer na tela. O conteúdo é VISÍVEL por padrão; a animação só é
+   aplicada depois que o JavaScript marca o elemento com a classe "entrar".
+   Assim, nenhum elemento depende de uma animação para existir na página. */
+@keyframes revelar {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+[data-revelar].entrar {
+  animation: revelar 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Botões: transição suave de cor e pequena resposta ao pressionar */
+button, a {
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease,
+    box-shadow 180ms ease, transform 150ms ease, opacity 180ms ease;
+}
+button:not(:disabled):active,
+a:active {
+  transform: scale(0.97);
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Pequeno destaque ao passar o mouse, só em dispositivos com ponteiro (não em toque) */
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+  button:not(:disabled):hover:active {
+    transform: translateY(0) scale(0.97);
+  }
+}
+
+/* Dialogos (nova meta, confirmação de exclusão, personalização etc.) */
+@keyframes entrar-dialogo {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sair-dialogo {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(6px) scale(0.985); }
+}
+@keyframes fundo-dialogo {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+dialog[open] {
+  animation: entrar-dialogo 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+dialog[open]::backdrop {
+  animation: fundo-dialogo 200ms ease-out both;
+}
+
+/* Mensagens de status: aparecem com suavidade (estado visual de ação concluída) */
+@keyframes aparecer-aviso {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+[role="status"]:not(:empty) {
+  animation: aparecer-aviso 260ms ease-out both;
+}
+
+/* Barras de progresso: a largura já anima por transition nas próprias barras; aqui só suavizamos a entrada */
+[role="progressbar"] > div {
+  transition: width 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Toque no celular: resposta imediata, sem efeitos de hover */
+@media (hover: none) {
+  button:not(:disabled):active {
+    transform: scale(0.96);
+    transition-duration: 80ms;
+  }
+}
